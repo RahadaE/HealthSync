@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Health Condition - HealthSync</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="dashboard-container">
+            <div class="auth-container">
+                <h1 class="auth-brand">HealthSync</h1>
+                <h2>Select Your Health Condition</h2>
+                <form action="/condition" method="POST">
+                    <input type="hidden" name="phone" id="phoneField">
+
+                    <div class="condition-item">
+                        <label for="hypertension">Hypertension</label>
+                        <input type="checkbox" name="hypertension" id="hypertension">
+                    </div>
+
+                    <div class="condition-item">
+                        <label for="diabetes">Diabetes</label>
+                        <input type="checkbox" name="diabetes" id="diabetes">
+                    </div>
+
+                    <div class="condition-item">
+                        <label for="healthy">Healthy</label>
+                        <input type="checkbox" name="healthy" id="healthy">
+                    </div>
+
+                    <button type="submit">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        const hypertension = document.getElementById("hypertension");
+        const diabetes = document.getElementById("diabetes");
+        const healthy = document.getElementById("healthy");
+
+        const params = new URLSearchParams(window.location.search);
+        document.getElementById("phoneField").value = params.get("phone");
+
+        healthy.addEventListener("change", function() {
+            if (healthy.checked) {
+                hypertension.checked = false;
+                diabetes.checked = false;
+                hypertension.disabled = true;
+                diabetes.disabled = true;
+            } else {
+                hypertension.disabled = false;
+                diabetes.disabled = false;
+            }
+        });
+
+        function disableHealthy() {
+            if (hypertension.checked || diabetes.checked) {
+                healthy.checked = false;
+                healthy.disabled = true;
+            } else {
+                healthy.disabled = false;
+            }
+        }
+
+        hypertension.addEventListener("change", disableHealthy);
+        diabetes.addEventListener("change", disableHealthy);
+    </script>
+</body>
+</html>

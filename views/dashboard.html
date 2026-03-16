@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthSync Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>HealthSync Dashboard</h1>
+            <div class="user-info">
+                <span id="userName">Loading...</span>
+                <a href="/login" class="logout-btn">Logout</a>
+            </div>
+        </header>
+
+        <!-- BMI and BMR Cards -->
+        <div class="metrics-section">
+            <div class="metric-card" style="background: #e8f5e9; border: 1px solid #c8e6c9;">
+                <h3 style="color: #2e7d32;">Journey to Healthy</h3>
+                <div class="metric-value" id="daysToHealthyValue" style="color: #4CAF50;">--</div>
+                <div class="metric-label" id="daysToHealthyLabel" style="font-weight: bold;">Days to go</div>
+            </div>
+            <div class="metric-card">
+                <h3>BMI</h3>
+                <div class="metric-value" id="bmiValue">--</div>
+                <div class="metric-label" id="bmiCategory">--</div>
+            </div>
+            <div class="metric-card">
+                <h3>BMR</h3>
+                <div class="metric-value" id="bmrValue">--</div>
+                <div class="metric-label">Calories/day</div>
+            </div>
+            <div class="metric-card">
+                <h3>TDEE</h3>
+                <div class="metric-value" id="tdeeValue">--</div>
+                <div class="metric-label">Calories/day</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="#" id="mealPlanLink" class="action-card meal-card">
+                <div class="action-icon">📋</div>
+                <h3>Meal Plan</h3>
+                <p>View personalized meal recommendations based on your health profile</p>
+            </a>
+            <a href="#" id="workoutPlanLink" class="action-card workout-card">
+                <div class="action-icon">💪</div>
+                <h3>Workout Plan</h3>
+                <p>Get your customized weekly workout schedule</p>
+            </a>
+        </div>
+
+        <!-- Progress Tracking -->
+        <section class="progress-section">
+            <h2>📊 Progress Tracking</h2>
+            <div class="progress-chart-container">
+                <div id="progressChartEmpty" class="progress-chart-empty" style="display: none;">
+                    <p>No progress data yet. Start logging your meals and workouts to see your calorie tracking here!</p>
+                    <p class="progress-chart-hint">Go to <a href="#" id="mealPlanHint">Meal Plan</a> and <a href="#" id="workoutPlanHint">Workout Plan</a> to log your daily progress.</p>
+                </div>
+                <canvas id="progressChart"></canvas>
+            </div>
+        </section>
+
+        <!-- AI Health Chatbot -->
+        <section class="chat-section">
+            <h2>🧑‍⚕️ AI Health Chatbot</h2>
+            <p class="chat-subtitle">
+                Ask general health, diet, and fitness questions. This chatbot does not replace a doctor.
+            </p>
+            <div id="chatWindow" class="chat-window">
+                <div class="chat-message bot">
+                    Hi, I'm your HealthSync AI assistant. Ask me any general health, nutrition, or fitness question.
+                    I can give information, but I cannot diagnose or handle emergencies.
+                </div>
+            </div>
+            <form id="chatForm" class="chat-form">
+                <input type="text" id="chatInput" placeholder="Type your health question here..." autocomplete="off"
+                    required>
+                <button type="submit">Send</button>
+            </form>
+            <p class="chat-disclaimer">
+                Important: This chatbot is for general information only and is not medical advice.
+                For diagnosis, prescriptions, or serious symptoms (like chest pain, trouble breathing, severe pain,
+                or anything that feels like an emergency), please contact a qualified doctor or emergency services.
+            </p>
+        </section>
+    </div>
+
+    <script>
+        // Get phone from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const phone = urlParams.get('phone');
+
+        if (!phone) {
+            alert('No user phone found. Redirecting to login...');
+            window.location.href = '/login';
+        }
+
+        let userData = {};
+        let progressChart = null;
+        let chatHistory = [];
+        const chatWindow = document.getElementById('chatWindow');
+
+        // Load user data
+        async function loadUserData() {
+            try {
+                const response = await fetch(`/api/user/${phone}`);
+                const data = await response.json();
+                userData = data;
+
+                document.getElementById('userName').textContent = `Welcome, ${data.name}`;
+                displayMetrics(data);
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        // Display Metrics
+        function displayMetrics(user) {
+            const bmi = user.bmi || 0;
+            const bmr = user.bmr || 0;
+            const tdee = Math.round(bmr * 1.5); // TDEE calculation
+            const daysToHealthy = user.daysToHealthy;
+
+            document.getElementById('bmiValue').textContent = bmi.toFixed(2);
+            document.getElementById('bmrValue').textContent = bmr;
+            document.getElementById('tdeeValue').textContent = tdee;
+
+            // Days To Healthy
+            const daysElem = document.getElementById('daysToHealthyValue');
+            const labelElem = document.getElementById('daysToHealthyLabel');
+            if (daysToHealthy !== undefined) {
+                if (daysToHealthy <= 0) {
+                    daysElem.textContent = '0';
+                    labelElem.textContent = 'Goal Met! 🎉';
+                    daysElem.style.color = '#2e7d32';
+                } else {
+                    daysElem.textContent = daysToHealthy;
+                    labelElem.textContent = 'Days to go';
+                }
+            } else {
+                daysElem.textContent = '--';
+            }
+
+            // BMI Category
+            let category = '';
+            let categoryClass = '';
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                categoryClass = 'underweight';
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = 'Normal';
+                categoryClass = 'normal';
+            } else if (bmi >= 25 && bmi < 30) {
+                category = 'Overweight';
+                categoryClass = 'overweight';
+            } else {
+                category = 'Obese';
+                categoryClass = 'obese';
+            }
+            document.getElementById('bmiCategory').textContent = category;
+            document.getElementById('bmiCategory').className = `metric-label ${categoryClass}`;
+        }
+
+        // Chatbot helpers
+        function appendChatMessage(role, text) {
+            if (!chatWindow) return;
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message ' + (role === 'user' ? 'user' : 'bot');
+            msgDiv.textContent = text;
+            chatWindow.appendChild(msgDiv);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            chatHistory.push({
+                role: role === 'user' ? 'user' : 'assistant',
+                content: text
+            });
+
+            // Keep only the last 12 messages for context
+            if (chatHistory.length > 12) {
+                chatHistory = chatHistory.slice(-12);
+            }
+        }
+
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+
+        if (chatForm && chatInput) {
+            chatForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                appendChatMessage('user', text);
+                chatInput.value = '';
+                chatInput.disabled = true;
+
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            phone: phone,
+                            message: text,
+                            history: chatHistory
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        // Handle error response
+                        const errorMsg = data.error || 'Unknown error occurred';
+                        appendChatMessage('assistant', `Error: ${errorMsg}. Please check if OPENAI_API_KEY is set in your environment.`);
+                        console.error('Chatbot API error:', errorMsg);
+                        return;
+                    }
+
+                    if (data.reply) {
+                        appendChatMessage('assistant', data.reply);
+                    } else if (data.error) {
+                        appendChatMessage('assistant', `Error: ${data.error}`);
+                    } else {
+                        appendChatMessage('assistant', 'Sorry, I could not generate a response right now. Please check the server console for details.');
+                    }
+                } catch (error) {
+                    console.error('Error talking to chatbot:', error);
+                    appendChatMessage('assistant', `Network error: ${error.message}. Please check your connection and try again.`);
+                } finally {
+                    chatInput.disabled = false;
+                    chatInput.focus();
+                }
+            });
+        }
+        function setupNavigationLinks() {
+            const mealLink = document.getElementById('mealPlanLink');
+            const workoutLink = document.getElementById('workoutPlanLink');
+
+            if (mealLink) {
+                mealLink.href = `/meal-plan?phone=${phone}`;
+            }
+
+            if (workoutLink) {
+                workoutLink.href = `/workout-plan?phone=${phone}`;
+            }
+        }
+
+        // Load and display progress chart - same flow for ALL accounts (like rahada)
+        async function loadProgressChart() {
+            const chartCanvas = document.getElementById('progressChart');
+            const emptyDiv = document.getElementById('progressChartEmpty');
+
+            if (progressChart) {
+                progressChart.destroy();
+                progressChart = null;
+            }
+
+            try {
+                const response = await fetch(`/api/progress/${phone}`);
+                const data = await response.json();
+
+                // Ensure we have valid arrays (API may return error object)
+                const dates = Array.isArray(data.dates) ? data.dates : [];
+                const caloriesConsumed = Array.isArray(data.caloriesConsumed) ? data.caloriesConsumed : [];
+                const caloriesBurned = Array.isArray(data.caloriesBurned) ? data.caloriesBurned : [];
+                const netCalories = Array.isArray(data.netCalories) ? data.netCalories : (caloriesConsumed.length ? caloriesConsumed.map((c, i) => c - (caloriesBurned[i] || 0)) : []);
+
+                if (dates.length === 0) {
+                    // Empty state - same for all accounts with no data
+                    chartCanvas.style.display = 'none';
+                    emptyDiv.style.display = 'flex';
+                    emptyDiv.style.flexDirection = 'column';
+                    emptyDiv.style.alignItems = 'center';
+                    emptyDiv.style.justifyContent = 'center';
+                    emptyDiv.style.height = '100%';
+                    emptyDiv.style.textAlign = 'center';
+                    emptyDiv.style.padding = '20px';
+                    emptyDiv.style.color = '#64748b';
+                    document.getElementById('mealPlanHint').href = `/meal-plan?phone=${phone}`;
+                    document.getElementById('workoutPlanHint').href = `/workout-plan?phone=${phone}`;
+                    return;
+                }
+
+                // Chart state - same for all accounts with data (chronological order: oldest left, newest right)
+                emptyDiv.style.display = 'none';
+                chartCanvas.style.display = 'block';
+
+                const ctx = chartCanvas.getContext('2d');
+                progressChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [
+                            {
+                                label: 'Calories Consumed',
+                                data: caloriesConsumed,
+                                borderColor: 'rgb(75, 192, 192)',
+                                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Calories Burned',
+                                data: caloriesBurned,
+                                borderColor: 'rgb(255, 99, 132)',
+                                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Net Calories',
+                                data: netCalories,
+                                borderColor: 'rgb(54, 162, 235)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Calories' }
+                            },
+                            x: {
+                                title: { display: true, text: 'Date' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: true, position: 'top' },
+                            title: { display: true, text: '7-Day Calorie Tracking' }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading progress chart:', error);
+                chartCanvas.style.display = 'none';
+                emptyDiv.style.display = 'flex';
+                emptyDiv.style.flexDirection = 'column';
+                emptyDiv.style.alignItems = 'center';
+                emptyDiv.style.justifyContent = 'center';
+                emptyDiv.style.height = '100%';
+                emptyDiv.style.textAlign = 'center';
+                emptyDiv.style.padding = '20px';
+                emptyDiv.style.color = '#64748b';
+                document.getElementById('mealPlanHint').href = `/meal-plan?phone=${phone}`;
+                document.getElementById('workoutPlanHint').href = `/workout-plan?phone=${phone}`;
+            }
+        }
+
+        // Initialize dashboard
+        loadUserData();
+        setupNavigationLinks();
+        loadProgressChart();
+    </script>
+</body>
+
+</html>

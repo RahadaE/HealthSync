@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Plan - HealthSync</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>📋 Meal Plan</h1>
+            <div class="user-info">
+                <a href="#" id="backToDashboard" class="logout-btn">Back to Dashboard</a>
+            </div>
+        </header>
+
+        <!-- Meal Plan Content -->
+        <section class="meal-section">
+            <h2>Your Personalized Meal Recommendations</h2>
+            <div id="mealPlan" class="meal-plan">
+                <p>Loading meal recommendations...</p>
+            </div>
+
+            <div id="mealProgressSection" class="progress-input"
+                style="display: none; margin-top: 30px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <h3 style="margin-top: 0; color: #4CAF50;">Daily Tracking</h3>
+                <form id="mealProgressForm">
+                    <div class="input-group">
+                        <label>Date:</label>
+                        <input type="date" id="progressDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Total Calories Consumed (Auto-calculated):</label>
+                        <input type="number" id="caloriesConsumed" placeholder="0" min="0" readonly
+                            style="background-color: #e9ecef; cursor: not-allowed; font-weight: bold; color: #4CAF50;">
+                    </div>
+                    <button type="submit" class="save-btn" style="background: #4CAF50;">Save Meal Progress</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Get phone from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const phone = urlParams.get('phone');
+
+        if (!phone) {
+            alert('No user phone found. Redirecting to login...');
+            window.location.href = '/login';
+        }
+
+        // Setup back button
+        document.getElementById('backToDashboard').href = `/dashboard?phone=${phone}`;
+
+        // Load meal recommendations
+        let globalMealsData = null;
+
+        async function loadMeals() {
+            try {
+                const response = await fetch(`/api/meals/${phone}`);
+                globalMealsData = await response.json();
+
+                renderMeals();
+                document.getElementById('mealProgressSection').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading meals:', error);
+                document.getElementById('mealPlan').innerHTML = '<p>Error loading meal recommendations. Please try again.</p>';
+            }
+        }
+
+        function renderMeals() {
+            if (!globalMealsData) return;
+            const data = globalMealsData;
+
+            const mealPlanDiv = document.getElementById('mealPlan');
+            const stageMsg = data.stageLabel ? `Progress: <strong>${data.stageLabel}</strong> — ${data.progressStage >= 3 ? 'You\'re at the healthy level!' : 'Keep logging progress to unlock healthier plans!'}` : '';
+
+            let html = `
+                <div class="total-calories">
+                    <strong>Suggested Daily Calories: ${data.totalCalories} kcal</strong>
+                    <span class="bmr-info">(BMR: ${data.bmr} kcal)</span>
+                </div>
+                <div class="condition-badge">Personalized for: <strong>${data.conditionLabel || 'General'}</strong></div>
+                ${data.stageLabel ? `<div class="stage-badge">${stageMsg}</div>` : ''}
+            `;
+
+            data.meals.forEach(meal => {
+                const items = meal.items.split(',').map(i => i.trim()).filter(i => i);
+                const calPerItem = Math.round(meal.calories / (items.length || 1));
+
+                html += `
+                    <div class="meal-item">
+                        <div class="meal-header">
+                            <h4>${meal.meal}</h4>
+                            <span class="meal-calories">${meal.calories} kcal</span>
+                        </div>
+                        <div class="meal-checklist" style="margin-top: 10px;">
+                `;
+
+                items.forEach(item => {
+                    html += `
+                        <label style="display: block; margin-bottom: 8px; cursor: pointer; font-size: 0.95em;">
+                            <input type="checkbox" class="meal-check" data-calories="${calPerItem}">
+                            ${item} <span style="color: #666; font-size: 0.85em;">(+${calPerItem} kcal)</span>
+                        </label>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            mealPlanDiv.innerHTML = html;
+
+            // Re-attach listeners whenever rendered
+            document.querySelectorAll('.meal-check').forEach(chk => {
+                chk.addEventListener('change', updateTotals);
+            });
+            updateTotals(); // Initialize total
+        }
+
+        function updateTotals() {
+            let totalConsumed = 0;
+            document.querySelectorAll('.meal-check:checked').forEach(chk => {
+                totalConsumed += parseInt(chk.dataset.calories || 0);
+            });
+            document.getElementById('caloriesConsumed').value = totalConsumed || '';
+        }
+
+        // Handle Form Submission
+        document.getElementById('mealProgressForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const progressData = {
+                phone: phone,
+                date: document.getElementById('progressDate').value,
+                caloriesConsumed: parseFloat(document.getElementById('caloriesConsumed').value) || 0,
+                updateType: 'meal' // Tells backend to only update meals
+            };
+
+            try {
+                const response = await fetch('/api/progress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(progressData)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Meal progress saved successfully!');
+                    // Optionally uncheck items if saving for a future day? 
+                    // Usually it's nice to keep them checked for visual feedback today.
+                } else {
+                    alert('Failed to save progress.');
+                }
+            } catch (error) {
+                console.error('Error saving progress:', error);
+                alert('Error saving progress.');
+            }
+        });
+
+        // Initialize date and fetch plan
+        document.getElementById('progressDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('progressDate').addEventListener('change', () => {
+            // Uncheck everything when date changes so user starts fresh
+            document.querySelectorAll('.meal-check').forEach(c => c.checked = false);
+            updateTotals();
+        });
+
+        loadMeals();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,822 @@
+/* ============================================
+   HealthSync - Fitness App Theme
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --primary-light: #34d399;
+    --accent: #f97316;
+    --accent-hover: #ea580c;
+    --dark: #0f172a;
+    --dark-soft: #1e293b;
+    --dark-muted: #334155;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #0d9488 100%);
+    --card-bg: #ffffff;
+    --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    --card-shadow-hover: 0 8px 30px rgba(15, 23, 42, 0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+
+body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--text);
+}
+
+.dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   Header - Dashboard & Auth
+   ============================================ */
+.dashboard-header {
+    background: var(--card-bg);
+    padding: 20px 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
+    color: var(--primary-dark);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-info span {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.logout-btn,
+.auth-nav-link {
+    background: var(--accent);
+    color: white !important;
+    padding: 10px 22px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.logout-btn:hover,
+.auth-nav-link:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.auth-nav {
+    display: flex;
+    align-items: center;
+}
+
+/* ============================================
+   Metrics Section - Fitness Stats
+   ============================================ */
+.metrics-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.metric-card {
+    background: var(--card-bg);
+    padding: 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border-top: 4px solid var(--primary);
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.metric-card h3 {
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.metric-value {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 6px;
+}
+
+.metric-label {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.metric-label.underweight {
+    color: #0ea5e9;
+}
+
+.metric-label.normal {
+    color: var(--primary);
+}
+
+.metric-label.overweight {
+    color: #f59e0b;
+}
+
+.metric-label.obese {
+    color: #ef4444;
+}
+
+/* ============================================
+   Quick Actions - Meal & Workout
+   ============================================ */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.action-card {
+    background: var(--card-bg);
+    padding: 32px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.action-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.meal-card {
+    border-top: 4px solid var(--primary);
+}
+
+.workout-card {
+    border-top: 4px solid var(--accent);
+}
+
+.action-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.action-card h3 {
+    color: var(--primary-dark);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.action-card p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ============================================
+   Meal & Workout Plan Sections
+   ============================================ */
+.meal-section,
+.workout-section {
+    background: var(--card-bg);
+    padding: 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 30px;
+}
+
+.meal-section h2,
+.workout-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.meal-plan,
+.workout-plan {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.total-calories,
+.workout-bmi {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    padding: 18px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.bmr-info {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-left: 10px;
+}
+
+.condition-badge {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 14px 24px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.stage-badge {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.meal-item,
+.workout-item {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    border-left: 4px solid var(--primary);
+    transition: background 0.2s;
+}
+
+.meal-item:hover,
+.workout-item:hover {
+    background: #f1f5f9;
+}
+
+.meal-header,
+.workout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.meal-header h4,
+.workout-header h4 {
+    color: var(--dark);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.meal-calories {
+    background: var(--primary);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.workout-type {
+    background: var(--accent);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.meal-items,
+.workout-exercises {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.workout-details {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.workout-item.rest {
+    border-left-color: #94a3b8;
+}
+
+.workout-item.rest .workout-type {
+    background: #94a3b8;
+}
+
+.workout-item.cardio {
+    border-left-color: #ef4444;
+}
+
+.workout-item.cardio .workout-type {
+    background: #ef4444;
+}
+
+.workout-item.strength-training {
+    border-left-color: #3b82f6;
+}
+
+.workout-item.strength-training .workout-type {
+    background: #3b82f6;
+}
+
+.workout-item.hiit {
+    border-left-color: #f97316;
+}
+
+.workout-item.hiit .workout-type {
+    background: #f97316;
+}
+
+.workout-item.yoga {
+    border-left-color: #8b5cf6;
+}
+
+.workout-item.yoga .workout-type {
+    background: #8b5cf6;
+}
+
+.workout-item.walking {
+    border-left-color: #10b981;
+}
+
+.workout-item.walking .workout-type {
+    background: #10b981;
+}
+
+.workout-item.light-strength {
+    border-left-color: #06b6d4;
+}
+
+.workout-item.light-strength .workout-type {
+    background: #06b6d4;
+}
+
+.workout-item.low-impact {
+    border-left-color: #8b5cf6;
+}
+
+.workout-item.low-impact .workout-type {
+    background: #8b5cf6;
+}
+
+.workout-item-selected {
+    border-left-width: 6px;
+    box-shadow: 0 2px 12px rgba(33, 150, 243, 0.2);
+    background: #eff6ff !important;
+}
+
+/* ============================================
+   Progress Section
+   ============================================ */
+.progress-section {
+    background: var(--card-bg);
+    padding: 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+}
+
+.progress-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.progress-chart-container {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 28px;
+    height: 300px;
+    position: relative;
+}
+
+.progress-chart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+}
+
+.progress-chart-empty p {
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.progress-chart-hint {
+    font-size: 14px !important;
+}
+
+.progress-chart-hint a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.progress-chart-hint a:hover {
+    text-decoration: underline;
+}
+
+.progress-input {
+    background: #f8fafc;
+    padding: 24px;
+    border-radius: var(--radius-sm);
+}
+
+.progress-input h3 {
+    color: var(--dark);
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+#progressForm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    margin-bottom: 6px;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.input-group input {
+    padding: 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.save-btn {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 14px 24px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+    grid-column: 1 / -1;
+}
+
+.save-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   Chatbot Section
+   ============================================ */
+.chat-section {
+    background: var(--card-bg);
+    padding: 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    margin-top: 30px;
+}
+
+.chat-section h2 {
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.chat-subtitle {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.chat-window {
+    background: #f8fafc;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    height: 260px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-message {
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    max-width: 80%;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.chat-message.bot {
+    background: #ecfdf5;
+    color: #065f46;
+    align-self: flex-start;
+}
+
+.chat-message.user {
+    background: var(--primary);
+    color: white;
+    margin-left: auto;
+    text-align: right;
+}
+
+.chat-form {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.chat-form input[type="text"] {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 25px;
+    border: 2px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.chat-form input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.chat-form button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 0 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chat-form button:hover {
+    background: var(--primary-dark);
+}
+
+.chat-disclaimer {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* ============================================
+   Scrollbar
+   ============================================ */
+.meal-plan::-webkit-scrollbar,
+.workout-plan::-webkit-scrollbar {
+    width: 8px;
+}
+
+.meal-plan::-webkit-scrollbar-track,
+.workout-plan::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.meal-plan::-webkit-scrollbar-thumb,
+.workout-plan::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+.meal-plan::-webkit-scrollbar-thumb:hover,
+.workout-plan::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark);
+}
+
+/* ============================================
+   Auth Pages - Login, Register, Condition
+   ============================================ */
+.auth-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 40px);
+    padding: 20px 0;
+}
+
+.auth-container {
+    background: var(--card-bg);
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+}
+
+.auth-brand {
+    text-align: center;
+    color: var(--primary-dark);
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+}
+
+.auth-container h2 {
+    text-align: center;
+    color: var(--primary-dark);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 28px;
+}
+
+.auth-container label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.auth-container input,
+.auth-container select {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid #e2e8f0;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.auth-container input:focus,
+.auth-container select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.auth-container button[type="submit"] {
+    width: 100%;
+    padding: 14px;
+    margin-top: 28px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.auth-container button[type="submit"]:hover {
+    transform: translateY(-2px);
+}
+
+.auth-links {
+    text-align: center;
+    margin-top: 24px;
+}
+
+.auth-links a {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+.condition-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0;
+    font-size: 16px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--primary);
+    transition: background 0.2s;
+}
+
+.condition-item:hover {
+    background: #f1f5f9;
+}
+
+.condition-item input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--primary);
+}
+
+.condition-item label {
+    margin: 0;
+    cursor: pointer;
+    flex: 1;
+}
+
+.auth-page .dashboard-container {
+    max-width: 460px;
+    width: 100%;
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+        padding: 18px 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 22px;
+    }
+
+    .auth-brand {
+        font-size: 30px;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics-section {
+        grid-template-columns: 1fr;
+    }
+
+    #progressForm {
+        grid-template-columns: 1fr;
+    }
+
+    .progress-chart-container {
+        height: 260px;
+    }
+
+    .auth-container {
+        padding: 28px 24px;
+    }
+}

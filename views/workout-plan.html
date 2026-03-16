@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Plan - HealthSync</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>💪 Weekly Workout Plan</h1>
+            <div class="user-info">
+                <a href="#" id="backToDashboard" class="logout-btn">Back to Dashboard</a>
+            </div>
+        </header>
+
+        <!-- Workout Plan Content -->
+        <section class="workout-section">
+            <h2>Your Customized Weekly Workout Schedule</h2>
+            <div id="workoutPlan" class="workout-plan">
+                <p>Loading workout plan...</p>
+            </div>
+
+            <div id="workoutProgressSection" class="progress-input"
+                style="display: none; margin-top: 30px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <h3 style="margin-top: 0; color: #2196F3;">Daily Tracking</h3>
+                <form id="workoutProgressForm">
+                    <div class="input-group">
+                        <label>Date:</label>
+                        <input type="date" id="progressDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Total Calories Burned (Auto-calculated):</label>
+                        <input type="number" id="caloriesBurned" placeholder="0" min="0" readonly
+                            style="background-color: #e9ecef; cursor: not-allowed; font-weight: bold; color: #2196F3;">
+                    </div>
+                    <div class="input-group">
+                        <label>Total Workout Duration (Minutes) (Auto-calculated):</label>
+                        <input type="number" id="workoutDuration" placeholder="0" min="0" readonly
+                            style="background-color: #e9ecef; cursor: not-allowed; font-weight: bold; color: #2196F3;">
+                    </div>
+                    <button type="submit" class="save-btn" style="background: #2196F3;">Save Workout Progress</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Get phone from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const phone = urlParams.get('phone');
+
+        if (!phone) {
+            alert('No user phone found. Redirecting to login...');
+            window.location.href = '/login';
+        }
+
+        // Setup back button
+        document.getElementById('backToDashboard').href = `/dashboard?phone=${phone}`;
+
+        // Load workout plan
+        let globalWorkoutsData = null;
+
+        async function loadWorkouts() {
+            try {
+                const response = await fetch(`/api/workouts/${phone}`);
+                globalWorkoutsData = await response.json();
+
+                renderWorkouts();
+                document.getElementById('workoutProgressSection').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading workouts:', error);
+                document.getElementById('workoutPlan').innerHTML = '<p>Error loading workout plan. Please try again.</p>';
+            }
+        }
+
+        function renderWorkouts() {
+            if (!globalWorkoutsData) return;
+            const data = globalWorkoutsData;
+
+            const workoutPlanDiv = document.getElementById('workoutPlan');
+            const stageMsg = data.stageLabel ? `Progress: <strong>${data.stageLabel}</strong> — ${data.progressStage >= 3 ? 'You\'re at the full fitness level!' : 'Keep logging to unlock more active workouts!'}` : '';
+
+            let html = `
+                <div class="workout-bmi">
+                    <strong>Your BMI: ${data.bmi}</strong>
+                </div>
+                <div class="condition-badge">Personalized for: <strong>${data.conditionLabel || 'General'}</strong></div>
+                ${data.stageLabel ? `<div class="stage-badge">${stageMsg}</div>` : ''}
+                <p style="margin-bottom: 16px; color: var(--text-muted); font-size: 14px;">
+                    Check off exercises as you complete them. Select the date below to log that day's progress. Totals update based on the selected date.
+                </p>
+            `;
+
+            const dateStr = document.getElementById('progressDate').value;
+            const selectedDate = new Date(dateStr);
+            const selectedDayName = !isNaN(selectedDate) ? selectedDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) : '';
+
+            // Render ALL 7 days with checkboxes - just like meal plan shows all meals
+            data.workouts.forEach(dayWorkout => {
+                const typeClass = dayWorkout.type.toLowerCase().replace(/\s+/g, '-');
+                const isSelectedDay = dayWorkout.day === selectedDayName;
+                html += `
+                    <div class="workout-item ${typeClass} ${isSelectedDay ? 'workout-item-selected' : ''}" data-day="${dayWorkout.day}">
+                        <div class="workout-header">
+                            <h4>${dayWorkout.day}</h4>
+                            <span class="workout-type">${dayWorkout.type}</span>
+                        </div>
+                `;
+
+                const exItems = dayWorkout.exercises.split(',').map(i => i.trim()).filter(i => i);
+                const calPerEx = Math.round(dayWorkout.calories / (exItems.length || 1));
+                const durPerEx = Math.round(dayWorkout.duration / (exItems.length || 1));
+
+                html += `<div class="workout-checklist" style="margin-top: 10px;">`;
+
+                exItems.forEach(item => {
+                    html += `
+                        <label style="display: block; margin-bottom: 8px; cursor: pointer; font-size: 0.95em;">
+                            <input type="checkbox" class="workout-check" data-day="${dayWorkout.day}" data-calories="${calPerEx}" data-duration="${durPerEx}">
+                            ${item} <span style="color: #666; font-size: 0.85em;">(+${calPerEx} kcal, +${durPerEx} min)</span>
+                        </label>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        <div class="workout-details" style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
+                            <span>⏱️ ${dayWorkout.duration} min (Total)</span>
+                            <span>🔥 ${dayWorkout.calories} kcal (Total)</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            workoutPlanDiv.innerHTML = html;
+
+            // Re-attach listeners whenever rendered
+            document.querySelectorAll('.workout-check').forEach(chk => {
+                chk.addEventListener('change', updateTotals);
+            });
+            updateTotals();
+            highlightSelectedDay();
+        }
+
+        function highlightSelectedDay() {
+            const dateStr = document.getElementById('progressDate').value;
+            const selectedDate = new Date(dateStr);
+            const dayName = !isNaN(selectedDate) ? selectedDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) : '';
+            document.querySelectorAll('.workout-item').forEach(el => {
+                el.classList.toggle('workout-item-selected', el.dataset.day === dayName);
+            });
+        }
+
+        function updateTotals() {
+            const dateStr = document.getElementById('progressDate').value;
+            const selectedDate = new Date(dateStr);
+            const dayName = !isNaN(selectedDate) ? selectedDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) : 'Monday';
+
+            let totalBurned = 0;
+            let totalDuration = 0;
+            document.querySelectorAll('.workout-check:checked').forEach(chk => {
+                if (chk.dataset.day === dayName) {
+                    totalBurned += parseInt(chk.dataset.calories || 0);
+                    totalDuration += parseInt(chk.dataset.duration || 0);
+                }
+            });
+            document.getElementById('caloriesBurned').value = totalBurned || '';
+            document.getElementById('workoutDuration').value = totalDuration || '';
+        }
+
+        // Handle Form Submission
+        document.getElementById('workoutProgressForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const progressData = {
+                phone: phone,
+                date: document.getElementById('progressDate').value,
+                caloriesBurned: parseFloat(document.getElementById('caloriesBurned').value) || 0,
+                workoutDuration: parseInt(document.getElementById('workoutDuration').value) || 0,
+                updateType: 'workout' // Tells backend to only update workouts
+            };
+
+            try {
+                const response = await fetch('/api/progress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(progressData)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Workout progress saved successfully!');
+                } else {
+                    alert('Failed to save progress.');
+                }
+            } catch (error) {
+                console.error('Error saving progress:', error);
+                alert('Error saving progress.');
+            }
+        });
+
+        // Initialize date and fetch plan
+        document.getElementById('progressDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('progressDate').addEventListener('change', () => {
+            highlightSelectedDay();
+            updateTotals();
+        });
+
+        loadWorkouts();
+    </script>
+</body>
+
+</html>
